@@ -14,7 +14,9 @@
   background: var(--board);
 }
 *, ::before, ::after { box-sizing: border-box; }
-body { margin: 0; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior-x: none; }
+/* clip statt hidden: verhindert seitliches Wackeln, ohne einen eigenen Scrollbereich zu erzeugen. */
+body { margin: 0; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
 h1, h2, h3, p, ul, fieldset { margin: 0; padding: 0; }
 ul { list-style: none; }
 h1, h2, h3 { font-family: var(--condensed); line-height: 1.12; text-wrap: balance; }
@@ -24,6 +26,8 @@ h3 { font-size: 1.1875rem; font-weight: 700; }
 small, .hint { font-size: 0.9375rem; color: var(--soft); }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
+/* Schnelles Tippen auf zwei Tage soll nicht zoomen. Zoomen mit zwei Fingern bleibt möglich. */
+button, a, label, input, select { touch-action: manipulation; }
 :focus-visible { outline: 3px solid #1769aa; outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -50,11 +54,23 @@ main { max-width: 76rem; margin: 0 auto; padding: calc(1rem + env(safe-area-inse
 
 /* Bedienelemente */
 .field { display: grid; gap: 0.25rem; font-weight: 600; }
+.field { min-width: 0; }
 .field small { font-weight: 400; }
+/* iOS gibt Datumsfeldern sonst eine feste Breite, die über den Bildschirm ragt. */
+.field input[type='date'] { -webkit-appearance: none; appearance: none; }
+.field input::-webkit-date-and-time-value { text-align: left; }
 .field input, .field select {
   width: 100%; min-width: 0; min-height: 2.875rem; padding: 0 0.7rem;
   font-weight: 400; background: var(--paper);
   border: 1px solid #758c95; border-radius: 4px;
+}
+/* Ohne dies ignoriert iOS die Höhe. Der Pfeil ist aus Verläufen gebaut, weil die CSP keine data:-Bilder erlaubt. */
+.field select {
+  -webkit-appearance: none; appearance: none;
+  padding-right: 2rem; text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(-45deg, transparent 50%, var(--ink) 50%);
+  background-position: right 1.1rem center, right 0.75rem center;
+  background-size: 0.35rem 0.35rem; background-repeat: no-repeat;
 }
 .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .actions > *, .page > .primary, form .primary, .danger, .calendar-nav button {
@@ -119,6 +135,12 @@ aside { display: grid; gap: 2.25rem; align-content: start; min-width: 0; }
 .bridges li b { font: 700 1.375rem var(--condensed); }
 .bridges li small { display: block; }
 @media (hover: hover) { .bridges li button:hover b { background: var(--marker); } }
+
+/* Gleiche Höhe für jeden Monat, damit beim Blättern nichts springt. */
+@media (max-width: 59.99rem) {
+  .grid { grid-template-rows: auto repeat(6, 2.875rem); }
+  .holiday-list { min-height: calc(4 * 1.45em); }
+}
 
 /* Anträge und Einstellungen */
 .page { display: grid; gap: 1.5rem; max-width: 42rem; justify-items: start; }

@@ -29,7 +29,8 @@ export default defineConfig({
     react(),
     csp,
     VitePWA({
-      registerType: 'autoUpdate',
+      // Neue Version erst aktivieren, wenn main.tsx es sagt, sonst fehlen einer ladenden Seite Dateien.
+      registerType: 'prompt',
       includeAssets: ['icon.svg', 'icon-180.png'],
       workbox: { globPatterns: ['**/*.{js,css,html,svg,woff2}'] },
       manifest: {
