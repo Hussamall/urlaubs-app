@@ -24,9 +24,6 @@ export interface Settings extends WorkRules {
   annualDays: number;
   /** Resturlaub aus dem Vorjahr, je Jahr. */
   carryover: Record<number, number>;
-  name: string;
-  managerName: string;
-  managerEmail: string;
 }
 
 export interface Data {
@@ -97,9 +94,6 @@ export function parseData(raw: string | null): Data {
     eveCost: s.eveCost === 0 || s.eveCost === 0.5 ? s.eveCost : 1,
     annualDays: num(s.annualDays, 30),
     carryover: numbersByYear(s.carryover),
-    name: str(s.name),
-    managerName: str(s.managerName),
-    managerEmail: str(s.managerEmail),
   };
   const requests = (Array.isArray(root.requests) ? root.requests : []).flatMap(
     (entry): VacationRequest[] => {

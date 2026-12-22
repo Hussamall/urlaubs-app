@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, isDay } from './dates';
-import { ics, letter, mailto } from './export';
+import { ics } from './export';
 import { easterSunday, holidaysOf, STATES, type StateCode } from './holidays';
 import { parseData, remaining, totalCost, withSettings } from '../store';
 import { calculate, createLookup, suggest, type WorkRules } from './vacation';
@@ -100,16 +100,6 @@ describe('Vorschläge', () => {
 });
 
 describe('Ausgabe', () => {
-  it('schreibt den Antrag', () => {
-    const l = letter({ from: '2027-03-30', to: '2027-04-02', cost: 4, name: 'Alex Beispiel', managerName: '' });
-    expect(l.subject).toBe('Urlaubsantrag 30.03.2027 bis 02.04.2027');
-    expect(l.body).toContain('Das sind 4 Urlaubstage.');
-    expect(l.body).not.toContain('Vertretung');
-  });
-  it('maskiert Sonderzeichen im Mail-Link', () => {
-    const u = mailto('chef@example.com', 'A & B', 'Zeile 1\nZeile 2?');
-    expect(u).toBe('mailto:chef@example.com?subject=A%20%26%20B&body=Zeile%201%0D%0AZeile%202%3F');
-  });
   it('setzt das Kalenderende auf den Folgetag', () => {
     const t = ics({ id: 'x', from: '2027-03-30', to: '2027-04-02' }, new Date('2026-12-22T10:00:00.000Z'));
     expect(t).toContain('DTEND;VALUE=DATE:20270403\r\n');

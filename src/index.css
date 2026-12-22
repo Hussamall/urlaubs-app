@@ -135,13 +135,11 @@ aside { display: grid; gap: 2.25rem; align-content: start; min-width: 0; }
   padding: 0.9rem 1rem; text-align: left; background: none; border: 0;
 }
 .request-head b { grid-column: 1 / -1; font: 700 1.25rem var(--condensed); }
-.status { padding: 0 0.5rem; background: var(--weekend); }
+.status { align-self: start; padding: 0 0.5rem; background: var(--weekend); }
 .status.requested { background: var(--marker); }
 .status.approved { background: #17603f; color: #fff; }
 .status.rejected { background: var(--holiday); color: #fff; }
 .detail { display: grid; gap: 1rem; padding: 0.25rem 1rem 1rem; }
-.letter { padding: 1rem; border: 1px solid var(--line); overflow-wrap: anywhere; }
-.letter p { margin-top: 0.75rem; white-space: pre-line; }
 .detail [role='status']:empty { display: none; }
 .detail-foot { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; justify-content: space-between; }
 

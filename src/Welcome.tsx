@@ -12,8 +12,8 @@ export function Welcome({ update }: { update: (c: (d: Data) => Data) => void }) 
         <span className="marker">Urlaub planen, ohne Feiertage nachzuschlagen</span>
       </h1>
       <p>
-        Wähle dein Bundesland. Danach markierst du deine Tage im Kalender und bekommst die Zahl der
-        Urlaubstage und den Text für den Antrag.
+        Wähle dein Bundesland. Danach markierst du deine Tage im Kalender und siehst
+        sofort, wie viele Urlaubstage sie kosten und wie lange du frei hast.
       </p>
       <form
         onSubmit={(e) => {
@@ -28,9 +28,6 @@ export function Welcome({ update }: { update: (c: (d: Data) => Data) => void }) 
               eveCost: 1,
               annualDays: Number(days),
               carryover: {},
-              name: '',
-              managerName: '',
-              managerEmail: '',
             },
           }));
         }}

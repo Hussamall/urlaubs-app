@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { daysWord, fmtDate, fmtNumber, today, yearOf } from './lib/dates';
-import { ics, letter, mailto } from './lib/export';
+import { ics } from './lib/export';
+import { calculate, createLookup } from './lib/vacation';
 import { entitlement, remaining, STATUSES, totalCost, withSettings, type Data, type Settings, type Status, type VacationRequest } from './store';
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
 
 export function Requests({ data, settings, update, openId, setOpenId, onPlan }: Props) {
   const list = [...data.requests].sort((a, b) => (a.from < b.from ? 1 : -1));
+  const lookup = createLookup(settings);
   const thisYear = yearOf(today());
   const years = [
     ...new Set([thisYear, thisYear + 1, ...list.flatMap((r) => Object.keys(r.costByYear).map(Number))]),
@@ -64,7 +66,10 @@ export function Requests({ data, settings, update, openId, setOpenId, onPlan }: 
                 {fmtDate(r.from)}
                 {r.to !== r.from && ` bis ${fmtDate(r.to)}`}
               </b>
-              <span>{daysWord(totalCost(r), 'Urlaubstag', 'Urlaubstage')}</span>
+              <span>
+                {daysWord(totalCost(r), 'Urlaubstag', 'Urlaubstage')} /{' '}
+                {daysWord(calculate(r.from, r.to, lookup, settings.workdays).freeLength, 'Tag', 'Tage')} frei
+              </span>
               <span className={`status ${r.status}`}>{STATUSES[r.status]}</span>
             </button>
             {openId === r.id && <Detail request={r} data={data} settings={settings} update={update} />}
@@ -77,21 +82,6 @@ export function Requests({ data, settings, update, openId, setOpenId, onPlan }: 
 
 function Detail({ request: r, data, settings, update }: { request: VacationRequest; data: Data; settings: Settings; update: Props['update'] }) {
   const [notice, setNotice] = useState('');
-  const { subject, body } = letter({
-    ...r,
-    cost: totalCost(r),
-    name: settings.name,
-    managerName: settings.managerName,
-  });
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(`${subject}\n\n${body}`);
-      setNotice('Text kopiert.');
-    } catch {
-      setNotice('Kopieren ist hier gesperrt. Markiere den Text und kopiere ihn von Hand.');
-    }
-  };
 
   const calendar = async () => {
     const file = new File([ics(r)], `urlaub-${r.from}.ics`, { type: 'text/calendar' });
@@ -137,21 +127,7 @@ function Detail({ request: r, data, settings, update }: { request: VacationReque
           );
         })
       )}
-      <div className="letter">
-        <b>{subject}</b>
-        <p>{body}</p>
-      </div>
-      {(!settings.name || !settings.managerEmail) && (
-        <p className="hint">
-          Trage unter Einstellungen deinen Namen und die E-Mail-Adresse deiner Führungskraft ein, dann
-          stehen sie hier automatisch.
-        </p>
-      )}
       <div className="actions">
-        <a className="primary" href={mailto(settings.managerEmail, subject, body)}>
-          E-Mail öffnen
-        </a>
-        <button onClick={copy}>Text kopieren</button>
         <button onClick={calendar}>In den Kalender</button>
       </div>
       <p role="status">{notice}</p>

@@ -86,23 +86,6 @@ export function SettingsView({ settings: s, update }: Props) {
         ))}
       </section>
 
-      <section>
-        <h2>Für den Antrag</h2>
-        <label className="field">
-          Dein Name
-          <input autoComplete="name" value={s.name} onChange={(e) => set({ name: e.target.value })} />
-        </label>
-        <label className="field">
-          Name der Führungskraft
-          <input autoComplete="off" value={s.managerName} onChange={(e) => set({ managerName: e.target.value })} />
-          <small>Steht nach „Guten Tag“ in der E-Mail.</small>
-        </label>
-        <label className="field">
-          E-Mail der Führungskraft
-          <input type="email" autoComplete="off" value={s.managerEmail} onChange={(e) => set({ managerEmail: e.target.value })} />
-        </label>
-      </section>
-
       <p className="hint">
         Änderungen werden sofort gespeichert, nur auf diesem Gerät. Löschst du die Browserdaten, sind
         auch deine Anträge weg.
