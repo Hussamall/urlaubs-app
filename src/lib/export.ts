@@ -4,7 +4,6 @@ export interface LetterInput {
   from: Day;
   to: Day;
   cost: number;
-  substitute: string;
   name: string;
   managerName: string;
 }
@@ -18,7 +17,6 @@ export function letter(r: LetterInput) {
     '',
     `hiermit beantrage ich Urlaub ${period}. Das sind ${daysWord(r.cost, 'Urlaubstag', 'Urlaubstage')}.`,
   ];
-  if (r.substitute.trim()) lines.push('', `Meine Vertretung übernimmt ${r.substitute.trim()}.`);
   lines.push('', 'Bitte bestätigen Sie mir den Urlaub kurz.', '', 'Viele Grüße');
   if (r.name.trim()) lines.push(r.name.trim());
   return { subject, body: lines.join('\n') };

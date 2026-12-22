@@ -101,10 +101,10 @@ describe('Vorschläge', () => {
 
 describe('Ausgabe', () => {
   it('schreibt den Antrag', () => {
-    const l = letter({ from: '2027-03-30', to: '2027-04-02', cost: 4, substitute: 'Kim', name: 'Alex Beispiel', managerName: '' });
+    const l = letter({ from: '2027-03-30', to: '2027-04-02', cost: 4, name: 'Alex Beispiel', managerName: '' });
     expect(l.subject).toBe('Urlaubsantrag 30.03.2027 bis 02.04.2027');
     expect(l.body).toContain('Das sind 4 Urlaubstage.');
-    expect(l.body).toContain('Vertretung übernimmt Kim');
+    expect(l.body).not.toContain('Vertretung');
   });
   it('maskiert Sonderzeichen im Mail-Link', () => {
     const u = mailto('chef@example.com', 'A & B', 'Zeile 1\nZeile 2?');
@@ -125,10 +125,11 @@ it('prüft Datumswerte', () => {
 
 describe('Speicher', () => {
   const base = { state: 'NW', local: [], workdays: MoFr, eveCost: 1, annualDays: 30, carryover: { 2027: 2 } };
-  const entry = { id: 'a', from: '2027-05-24', to: '2027-05-28', substitute: '', costByYear: { 2027: 4 } };
+  const entry = { id: 'a', from: '2027-05-24', to: '2027-05-28', costByYear: { 2027: 4 } };
   it('übersteht kaputte Daten', () => {
     expect(parseData('{kaputt').settings).toBeNull();
     expect(parseData('null').settings).toBeNull();
+    expect(parseData('{"settings":{"state":"toString"}}').settings).toBeNull();
     const d = parseData(JSON.stringify({ settings: base, requests: [entry, { id: 'b', from: 'x' }, null] }));
     expect(d.requests).toHaveLength(1);
   });

@@ -18,7 +18,6 @@ export function Planner({ data, settings, update, onSaved }: Props) {
   const now = today();
   const [cursor, setCursor] = useState(() => monthIndex(now));
   const [range, setRange] = useState<{ from: Day; to: Day } | null>(null);
-  const [substitute, setSubstitute] = useState('');
   const [budget, setBudget] = useState(4);
   // Im Dezember plant man das nächste Jahr.
   const [year, setYear] = useState(() => yearOf(addDays(now, 31)));
@@ -54,7 +53,7 @@ export function Planner({ data, settings, update, onSaved }: Props) {
       ...d,
       requests: [
         ...d.requests,
-        { id, ...range, substitute: substitute.trim(), status: 'planned', costByYear: result.costByYear },
+        { id, ...range, status: 'planned', costByYear: result.costByYear },
       ],
     }));
     onSaved(id);
@@ -156,10 +155,6 @@ export function Planner({ data, settings, update, onSaved }: Props) {
             </div>
             {range && result && (
               <>
-                <label className="field">
-                  Vertretung (freiwillig)
-                  <input value={substitute} onChange={(e) => setSubstitute(e.target.value)} autoComplete="off" />
-                </label>
                 {overlap && (
                   <p className="warning">
                     Überschneidet sich mit deinem Urlaub vom {fmtDate(overlap.from)} bis {fmtDate(overlap.to)}.

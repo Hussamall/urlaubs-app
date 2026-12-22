@@ -15,7 +15,6 @@ export interface VacationRequest {
   id: string;
   from: Day;
   to: Day;
-  substitute: string;
   status: Status;
   /** Kosten je Jahr. Ab „Beantragt“ eingefroren, damit ein Umzug alte Anträge nicht verändert. */
   costByYear: Record<number, number>;
@@ -81,7 +80,7 @@ export function parseData(raw: string | null): Data {
     return empty;
   }
   const s = obj(root.settings);
-  if (!(str(s.state) in STATES)) return empty;
+  if (!Object.hasOwn(STATES, str(s.state))) return empty;
   const state = s.state as StateCode;
   const localIds = LOCAL_HOLIDAYS[state]?.map((l) => l.id) ?? [];
   const settings: Settings = {
@@ -108,8 +107,7 @@ export function parseData(raw: string | null): Data {
           id: str(r.id),
           from: r.from,
           to: r.to,
-          substitute: str(r.substitute),
-          status: str(r.status) in STATUSES ? (r.status as Status) : 'planned',
+          status: Object.hasOwn(STATUSES, str(r.status)) ? (r.status as Status) : 'planned',
           costByYear: numbersByYear(r.costByYear),
         },
       ];
