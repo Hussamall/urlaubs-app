@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { daysWord, fmtDate } from './lib/dates';
+import { daysWord, fmtDate, fmtNumber, today, yearOf } from './lib/dates';
 import { ics, letter, mailto } from './lib/export';
-import { STATUSES, totalCost, withSettings, type Data, type Settings, type Status, type VacationRequest } from './store';
+import { entitlement, remaining, STATUSES, totalCost, withSettings, type Data, type Settings, type Status, type VacationRequest } from './store';
 
 interface Props {
   data: Data;
@@ -14,9 +14,36 @@ interface Props {
 
 export function Requests({ data, settings, update, openId, setOpenId, onPlan }: Props) {
   const list = [...data.requests].sort((a, b) => (a.from < b.from ? 1 : -1));
+  const thisYear = yearOf(today());
+  const years = [
+    ...new Set([thisYear, thisYear + 1, ...list.flatMap((r) => Object.keys(r.costByYear).map(Number))]),
+  ]
+    .filter((y) => y >= thisYear)
+    .sort();
   return (
     <div className="page">
       <h1>Anträge</h1>
+      <dl className="balance">
+        {years.map((y) => {
+          const total = entitlement(settings, y);
+          const left = remaining(data, y);
+          return (
+            <div key={y}>
+              <dt>{y}</dt>
+              <dd>
+                <b className={left < 0 ? 'minus' : undefined}>
+                  {left < 0
+                    ? `${daysWord(-left, 'Tag', 'Tage')} zu viel`
+                    : `noch ${daysWord(left, 'Tag', 'Tage')} frei`}
+                </b>
+                <small>
+                  {fmtNumber(total - left)} von {fmtNumber(total)} verplant
+                </small>
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
       {list.length === 0 && (
         <>
           <p>Hier stehen deine Anträge, sobald du im Kalender Tage markiert hast.</p>
@@ -40,7 +67,7 @@ export function Requests({ data, settings, update, openId, setOpenId, onPlan }: 
               <span>{daysWord(totalCost(r), 'Urlaubstag', 'Urlaubstage')}</span>
               <span className={`status ${r.status}`}>{STATUSES[r.status]}</span>
             </button>
-            {openId === r.id && <Detail request={r} settings={settings} update={update} />}
+            {openId === r.id && <Detail request={r} data={data} settings={settings} update={update} />}
           </li>
         ))}
       </ul>
@@ -48,7 +75,7 @@ export function Requests({ data, settings, update, openId, setOpenId, onPlan }: 
   );
 }
 
-function Detail({ request: r, settings, update }: { request: VacationRequest; settings: Settings; update: Props['update'] }) {
+function Detail({ request: r, data, settings, update }: { request: VacationRequest; data: Data; settings: Settings; update: Props['update'] }) {
   const [notice, setNotice] = useState('');
   const { subject, body } = letter({
     ...r,
@@ -94,6 +121,22 @@ function Detail({ request: r, settings, update }: { request: VacationRequest; se
 
   return (
     <div className="detail">
+      {r.status === 'rejected' ? (
+        <p>Abgelehnt, zählt nicht zu deinen verplanten Tagen.</p>
+      ) : (
+        Object.keys(r.costByYear).map((y) => {
+          const left = remaining(data, Number(y));
+          return (
+            <p key={y}>
+              {left < 0 ? (
+                <>Mit diesem Antrag fehlen dir {y} <b>{daysWord(-left, 'Urlaubstag', 'Urlaubstage')}</b>.</>
+              ) : (
+                <>Mit diesem Antrag hast du {y} noch <b>{daysWord(left, 'Urlaubstag', 'Urlaubstage')}</b> frei.</>
+              )}
+            </p>
+          );
+        })
+      )}
       <div className="letter">
         <b>{subject}</b>
         <p>{body}</p>

@@ -37,12 +37,15 @@ export interface Data {
 export const totalCost = (r: VacationRequest) =>
   Object.values(r.costByYear).reduce((a, b) => a + b, 0);
 
+/** Urlaubsanspruch eines Jahres inklusive Resturlaub. */
+export const entitlement = (s: Settings, year: number) => s.annualDays + (s.carryover[year] ?? 0);
+
 export function remaining(data: Data, year: number): number {
   if (!data.settings) return 0;
   const used = data.requests
     .filter((r) => r.status !== 'rejected')
     .reduce((sum, r) => sum + (r.costByYear[year] ?? 0), 0);
-  return data.settings.annualDays + (data.settings.carryover[year] ?? 0) - used;
+  return entitlement(data.settings, year) - used;
 }
 
 /** Rechnet noch nicht beantragte Einträge nach einer Änderung der Einstellungen neu. */
